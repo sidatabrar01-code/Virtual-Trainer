@@ -24,6 +24,23 @@ function note(t) {
 const portable = true;
 let model,
   localUser = "";
+const localSessionKey = "vt:local-session";
+async function restoreLocalAccount() {
+  try {
+    const session = JSON.parse(localStorage.getItem(localSessionKey));
+    if (!session?.token || !/^[a-z0-9]{1,30}$/.test(session.name)) return false;
+    const record = JSON.parse(localStorage.getItem("vt2:" + session.name));
+    if (record?.sessionToken !== session.token) return false;
+    localUser = session.name;
+    $("access").value = "local";
+    render(await api("me"));
+    show(0);
+    return true;
+  } catch {
+    localUser = "";
+    return false;
+  }
+}
 function dateKey(d = new Date()) {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
@@ -44,6 +61,7 @@ async function api(path, data = {}) {
   }
   if (window.cloudSession) return cloudSession.request(path,data);
   if (path === "logout") {
+    localStorage.removeItem(localSessionKey);
     localUser = "";
     return {};
   }
@@ -76,6 +94,12 @@ async function api(path, data = {}) {
     if (path === "register") record = { salt, hash, goals: [30, 3], history: [] };
     if (!record || record.hash !== hash)
       throw Error("Check your username and password or create a local account.");
+    localStorage.removeItem(localSessionKey);
+    delete record.sessionToken;
+    if ($("rememberCloud")?.checked) {
+      record.sessionToken = crypto.randomUUID();
+      localStorage.setItem(localSessionKey, JSON.stringify({ name, token: record.sessionToken }));
+    }
     localUser = name;
   }
   if (!record || name !== localUser) throw Error("Sign in again");

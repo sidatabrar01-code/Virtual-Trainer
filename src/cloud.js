@@ -89,7 +89,7 @@ const explanation = (e) =>
 function mode() {
   const offline = el("access").value === "local",
     panel = el("access").value === "admin";
-  box.hidden = offline || panel;
+  el("rememberCloud").checked = false;
   const label = offline ? "Username" : "Email";
   const input = el("user");
   input.type = offline ? "text" : "email";
@@ -125,7 +125,7 @@ el("forgot").onclick = async () => {
   }
 };
 async function enterCloud(kind, restore = false) {
-  const panel = !restore && el("access").value === "admin";
+  let panel = el("access").value === "admin";
   const controls = [...el("credentials").elements];
   controls.forEach((c) => (c.disabled = true));
   el("loginError").textContent = "Connecting…";
@@ -147,12 +147,8 @@ async function enterCloud(kind, restore = false) {
     if (await read("suspended", user.uid))
       throw Error("Cloud access suspended. Contact the project owner.");
     admin = !!(await read("admins", user.uid));
-    if (restore && admin) {
-      await signOut(auth);
-      user = null;
-      el("loginError").textContent = "Please sign in again for administrator access.";
-      return;
-    }
+    // The saved destination never grants permissions. Firestore verifies each login.
+    if (restore) panel = localStorage.getItem("vt:admin-destination") === user.uid;
     if (panel && !admin)
       throw Error(
         "This account has no administrator role. Choose Cloud account to train.",
@@ -161,8 +157,14 @@ async function enterCloud(kind, restore = false) {
       email: user.email,
       lastLogin: stamp(),
     });
-    if (!restore && !admin && el("rememberCloud").checked)
-      await setPersistence(auth, browserLocalPersistence);
+    if (!restore) {
+      localStorage.removeItem("vt:local-session");
+      localStorage.removeItem("vt:admin-destination");
+      if (el("rememberCloud").checked) {
+        if (panel) localStorage.setItem("vt:admin-destination", user.uid);
+        await setPersistence(auth, browserLocalPersistence);
+      }
+    }
     if (auth.currentUser?.uid !== user.uid) return location.reload();
     activeUid = user.uid;
     window.cloudSession = { request, extras };
@@ -175,7 +177,7 @@ async function enterCloud(kind, restore = false) {
     user = null;
     admin = false;
     activeUid = null;
-    if (auth && (!restore || e.code === "permission-denied" || e.message.includes("suspended")))
+    if (auth && (!restore || e.code === "permission-denied" || e.message.includes("suspended") || e.message.includes("no administrator role")))
       await signOut(auth);
     el("loginError").textContent = explanation(e);
     el("auth").hidden = false;
@@ -220,7 +222,7 @@ async function trainer() {
   el("bulletin").textContent = news ? "Announcement · " + news.text : "";
 }
 async function request(path, d) {
-  if (path === "logout") { activeUid = null; return signOut(auth); }
+  if (path === "logout") return forgetCloud();
   const id = user.uid,
     profileRef = ref("profiles", id);
   if (path === "profile" || path === "goals") {
@@ -486,8 +488,13 @@ async function change(work) {
   }
 }
 el("filterMembers").oninput = drawMembers;
-el("signOutAdmin").onclick = async () => {
+async function forgetCloud() {
+  localStorage.removeItem("vt:admin-destination");
+  activeUid = null;
   await signOut(auth);
+}
+el("signOutAdmin").onclick = async () => {
+  await forgetCloud();
   location.reload();
 };
 el("toAdmin").onclick = el("reloadAdmin").onclick = () =>
@@ -551,4 +558,8 @@ el("exportAdmin").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 2000);
 };
 
-if (el("access").value === "cloud" && navigator.onLine) enterCloud("login", true);
+async function resumeAccount() {
+  if (await restoreLocalAccount()) return;
+  if (el("access").value === "cloud" && navigator.onLine) await enterCloud("login", true);
+}
+resumeAccount();
