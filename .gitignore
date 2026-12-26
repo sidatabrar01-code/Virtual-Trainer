@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.firebase/
+firebase-debug*.log
+*-debug.log
+.env*
+*service-account*.json
+*adminsdk*.json
+*.pem
+*.p12
+gha-creds-*.json
+__pycache__/
+# The Firebase linking wizard can generate these. Use publish.yml only.
+.github/workflows/firebase-hosting-*.yml

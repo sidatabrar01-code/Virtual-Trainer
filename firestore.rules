@@ -1,0 +1,69 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{db}/documents {
+  function signed(){return request.auth != null;}
+  function own(uid){return signed() && request.auth.uid == uid;}
+  function active(){return signed() && !exists(/databases/$(db)/documents/suspended/$(request.auth.uid));}
+  function admin(){return active() && exists(/databases/$(db)/documents/admins/$(request.auth.uid));}
+  function validText(t,n){return t is string && t.size()>0 && t.size()<=n;}
+  function count(n,max){return n is int && n>=0 && n<=max;}
+  match /admins/{uid}{
+   allow get: if own(uid);
+   allow list: if admin();
+   // Only a trusted project owner may assign roles outside the client SDK.
+  }
+  match /suspended/{uid}{
+   allow get: if own(uid);
+   allow read: if admin();
+   allow create: if admin() && !own(uid) && !exists(/databases/$(db)/documents/admins/$(uid))
+    && exists(/databases/$(db)/documents/members/$(uid))
+    && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at==request.time;
+   allow delete: if admin();
+  }
+  match /members/{uid}{
+   allow get: if active() && own(uid);
+   allow read: if admin();
+   allow create,update: if active() && own(uid) && request.resource.data.keys().hasOnly(['email','lastLogin'])
+    && request.resource.data.email==request.auth.token.email && request.resource.data.lastLogin==request.time;
+  }
+  match /profiles/{uid}{
+   allow get: if active() && own(uid);
+   allow create,update: if active() && own(uid)
+    && request.resource.data.keys().hasOnly(['goals','settings'])
+    && (!('settings' in request.resource.data) || request.resource.data.settings is map)
+    && (!('goals' in request.resource.data) || (request.resource.data.goals is list
+     && request.resource.data.goals.size()==2 && count(request.resource.data.goals[0],100000)
+     && count(request.resource.data.goals[1],10000)));
+  }
+  match /sets/{id}{
+   allow read: if active() && (resource.data.owner==request.auth.uid || admin());
+   allow create: if active() && own(request.resource.data.owner)
+    && request.resource.data.keys().hasOnly(['owner','exercise','reps','seconds','day','hold','meta','created'])
+    && validText(request.resource.data.exercise,80) && count(request.resource.data.reps,9999)
+    && count(request.resource.data.seconds,3600) && count(request.resource.data.hold,3600)
+    && validText(request.resource.data.day,10) && request.resource.data.meta is map
+    && request.resource.data.created==request.time;
+   allow update: if active() && own(resource.data.owner)
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['meta'])
+    && request.resource.data.meta is map;
+  }
+  match /feedback/{id}{
+   allow create: if active() && own(request.resource.data.owner)
+    && request.resource.data.keys().hasOnly(['owner','text','created','resolved'])
+    && validText(request.resource.data.text,1000) && request.resource.data.created==request.time && request.resource.data.resolved==false;
+   allow read: if admin();
+   allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['resolved']) && request.resource.data.resolved is bool;
+  }
+  match /news/{id}{
+   allow read: if active();
+   allow create,update: if admin() && id=='current' && request.resource.data.keys().hasOnly(['text','created']) && validText(request.resource.data.text,500) && request.resource.data.created==request.time;
+   allow delete: if admin();
+  }
+  match /exercises/{id}{
+   allow read: if active();
+   allow create,update: if admin() && request.resource.data.keys().hasOnly(['name','tip'])
+    && validText(request.resource.data.name,80) && validText(request.resource.data.tip,500);
+   allow delete: if admin();
+  }
+ }
+}

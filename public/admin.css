@@ -1,0 +1,172 @@
+#auth #access,
+#feedbackBox textarea,
+#consoleView textarea {
+  width: 100%;
+  font: inherit;
+  border: 1px solid #83999577;
+  border-radius: 12px;
+  padding: 12px;
+  background: transparent;
+  color: inherit;
+  resize: vertical;
+}
+#access option {
+  background: white;
+  color: #113e35;
+}
+#auth #forgot {
+  font-size: 14px;
+  padding: 8px;
+  margin: 6px 0;
+}
+#loginError:empty,
+#adminMessage:empty {
+  display: none;
+}
+#loginError {
+  font-size: 14px;
+  font-weight: 600;
+}
+#cloudTools {
+  margin: 0 0 16px;
+}
+#cloudTools .flow,
+#consoleView .flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  align-items: center;
+}
+#cloudTools b {
+  margin-right: auto;
+}
+#cloudTools button,
+#consoleView button {
+  padding: 11px 16px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+#consoleView {
+  max-width: 1200px;
+  margin: auto;
+  padding: 18px 0 40px;
+}
+#consoleView header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+#consoleView h1 {
+  font-size: clamp(29px, 4vw, 46px);
+  margin: 4px 0;
+  line-height: 1.12;
+}
+#consoleView h2 {
+  font-size: 24px;
+  margin: 6px 0 14px;
+}
+#consoleView p,
+#cloudTools p {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+#adminMessage {
+  font-size: 14px;
+}
+#totals,
+#adminGrid {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0;
+}
+#totals {
+  grid-template-columns: repeat(5, 1fr);
+}
+#totals strong {
+  display: block;
+  font-size: 34px;
+  margin-top: 8px;
+}
+#totals aside:first-child {
+  background: #123833;
+  color: white;
+}
+#totals aside:first-child small {
+  color: #cafa71;
+}
+#adminGrid {
+  grid-template-columns: 1.12fr 1fr;
+  align-items: start;
+}
+#adminGrid section,
+#totals aside {
+  min-width: 0;
+  padding: 22px;
+}
+#adminGrid input,
+#adminGrid textarea {
+  margin: 0 0 10px;
+}
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 0;
+  border-bottom: 1px solid #849c9338;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.entry > div {
+  flex: 1 1 152px;
+  min-width: 0;
+}
+.entry p {
+  font-size: 14px;
+  margin: 4px 0 0;
+}
+#editing {
+  grid-column: 1/-1;
+}
+#feedbackBox {
+  width: min(92vw, 480px);
+}
+#feedbackBox textarea {
+  margin: 8px 0;
+}
+@media (max-width: 850px) {
+  #totals {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #adminGrid {
+    grid-template-columns: 1fr;
+  }
+  #totals aside:first-child {
+    grid-column: 1/-1;
+  }
+  #consoleView header .flow {
+    display: flex;
+  }
+}
+@media print {
+  [hidden],
+  #consoleView button,
+  #consoleView input,
+  #adminGrid > section:not(#usagePanel),
+  #reportActions {
+    display: none !important;
+  }
+  #adminGrid {
+    display: block;
+  }
+  #totals {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  #totals aside:first-child small {
+    color: black;
+  }
+  .entry {
+    break-inside: avoid;
+  }
+}

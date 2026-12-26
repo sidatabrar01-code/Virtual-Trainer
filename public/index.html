@@ -1,0 +1,1225 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Virtual Trainer</title>
+  <meta name="theme-color" content="#103832" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" href="/icon-192.png" />
+  <link rel="stylesheet" href="install.css" />
+  <link rel="stylesheet" href="style.css" /><link
+    rel="stylesheet"
+    href="admin.css"
+  />
+  <main>
+    <section hidden id="offline" style="max-width: 520px; margin: 12vh auto">
+      <small>Virtual Trainer</small>
+      <h1>Start the local server</h1>
+      <p>
+        Open the extracted trainer folder and double-click
+        <b>Start-Windows.bat</b>. Keep the command window open. The app will
+        open in your browser when ready.
+      </p>
+      <a style="color: #82f5a1" href="http://127.0.0.1:8765/"
+        >Open the running app</a
+      >
+    </section>
+    <section id="auth">
+      <div id="intro">
+        <small>Motion tracking</small>
+        <h1>Virtual Trainer</h1>
+        <p>Count reps and check your form as you move.</p>
+        <svg viewBox="0 0 340 290" aria-hidden="true" fill="none">
+          <circle cx="191" cy="151" r="125" fill="#d5fa6b" />
+          <g stroke="#d5fa6b" opacity=".42">
+            <circle cx="191" cy="151" r="137" />
+            <circle cx="191" cy="151" r="149" />
+          </g>
+          <path
+            fill="#b6db57"
+            d="M68 172l56-48 36 22 58-38 42 28 45-31q32 99-56 156H128q-47-32-60-89"
+          />
+          <path
+            fill="#8db944"
+            d="M79 207l69-42 27 12 69-32 19 9 52-27q8 119-100 146-90 12-136-66"
+          />
+          <path
+            d="M32 251Q163 189 329 194M8 286Q144 205 336 198M100 290Q176 224 340 203"
+            stroke="#efffa4"
+            stroke-width="3"
+          />
+          <g stroke="#0a2926" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M180 97L134 95 105 133" stroke-width="17" />
+            <path d="M151 156L108 216 46 201" stroke-width="25" />
+          </g>
+          <path d="M50 188l-10 31-19 11q-8 2-5-6l13-42z" fill="#f7faeb" />
+          <path d="M30 181l-14 44" stroke="#ff875f" stroke-width="6" />
+          <path d="M133 156l36-68 37-11 12 22-38 61-16 17z" fill="#103832" />
+          <path d="M174 85l27-16 12 18-26 39-38 20z" fill="#ff8459" />
+          <path d="M182 73l21-22 14 11-17 27z" fill="#b95d42" />
+          <path
+            d="M197 55q-3-22 16-23 28-3 23 18l3 11-6 1-7 13-22-8z"
+            fill="#eb9364"
+          />
+          <path
+            d="M196 61q-15-5-8-19-5-11 6-14 3-12 17-6 7-9 18 1 18 1 9 19l-17 2-8 11-5-6-5 1 1 10z"
+            fill="#092622"
+          />
+          <path
+            d="M190 96l38 36 47-34"
+            stroke="#eb9364"
+            stroke-width="18"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path d="M182 88l32 31" stroke="#ff8459" stroke-width="29" />
+          <path d="M271 97l7-11 13 3 1 8-12 7z" fill="#eb9364" />
+          <path
+            d="M129 158q10 32 42 25l48-8 42 71 18-12-36-80q-3-12-21-13l-67 3z"
+            fill="#092622"
+          />
+          <path d="M152 156l78-3 35 73" stroke="#42655a" stroke-width="3" />
+          <path d="M256 243l21-14 16 9 22-3 8 9-51 17z" fill="#fffdeb" />
+          <path d="M271 261l52-17" stroke="#ff8459" stroke-width="6" />
+          <g stroke="#fff" stroke-width="1.6" opacity=".85">
+            <path
+              d="M155 155L229 157 271 240M156 155L108 216 44 200M189 94L229 132 277 98"
+            />
+          </g>
+          <g fill="#dcff6a" stroke="#103832" stroke-width="2">
+            <circle cx="155" cy="155" r="5" />
+            <circle cx="229" cy="157" r="5" />
+            <circle cx="108" cy="216" r="5" />
+            <circle cx="229" cy="132" r="5" />
+            <circle cx="189" cy="94" r="5" />
+          </g>
+        </svg>
+      </div>
+      <form id="credentials">
+        <h2>Welcome</h2>
+        <label for="access">Sign in to</label>
+        <select id="access">
+          <option value="cloud">Cloud account</option>
+          <option value="admin">Admin dashboard</option>
+          <option value="local">Local account · this browser</option>
+        </select>
+        <label id="userLabel" for="user">Username</label
+        ><input
+          id="user"
+          placeholder="Username"
+          aria-label="Username"
+          required
+          maxlength="30"
+        /><label for="pass">Password</label
+        ><input
+          type="password"
+          id="pass"
+          placeholder="Password · 8+ characters"
+          aria-label="Password"
+          required
+          minlength="8"
+          maxlength="128"
+        />
+        <div class="row">
+          <button value="login">Sign in</button
+          ><button class="ghost" value="register">Create account</button>
+        </div>
+        <button type="button" id="forgot" class="ghost">Reset password</button>
+        <p id="loginError" role="alert"></p>
+        <footer id="storage">
+          New here? Enter your details and choose Create account. Data stays in
+          local SQLite.
+        </footer>
+        <button class="installApp" type="button" hidden>Install Virtual Trainer</button>
+        <p id="offlineHint" hidden>Offline · Choose Local account to train on this device.</p>
+        <button type="button" id="peek">How it works</button>
+      </form>
+    </section>
+    <div id="shell" hidden>
+      <nav>
+        <h2>
+          <svg viewBox="0 0 96 96">
+            <path fill="#103832" d="M0 0H96V96H0Z" />
+            <path
+              fill="#d4ff60"
+              d="M14 28H27L36 57L52 28H66L42 70H29Z M68 28H82L58 70H45Z"
+            /></svg
+          >Virtual Trainer
+        </h2>
+      </nav>
+      <div>
+        <header>
+          <div>
+            <small id="date"></small>
+            <h1 id="title"></h1>
+          </div>
+          <div>
+            <b id="who"></b> <button id="help">Ask logbook</button
+            ><button id="theme">Dark</button>
+            <button class="ghost" id="logout">Logout</button>
+          </div>
+        </header>
+        <div id="home"><button class="installApp" type="button" hidden>Install Virtual Trainer</button>
+          <section id="cloudTools" hidden>
+            <div class="flow">
+              <b>Cloud account</b
+              ><button id="syncCloud" class="ghost">Refresh data</button
+              ><button class="ghost" id="sendFeedback">Feedback</button
+              ><button hidden id="toAdmin">Admin dashboard</button>
+            </div>
+            <details>
+              <summary>Account details</summary>
+              <p id="accountUID"></p>
+            </details>
+            <p id="bulletin" hidden></p>
+          </section>
+          <div id="setup" class="flow">
+            <p>
+              <b>Make the plan yours.</b> Set your schedule, equipment and
+              training goal.
+            </p>
+            <button class="compact" id="enableQuick">Set up profile →</button>
+          </div>
+          <div class="column">
+            <section id="hero">
+              <svg viewBox="0 0 340 290" aria-hidden="true" fill="none">
+                <circle cx="191" cy="151" r="125" fill="#d5fa6b" />
+                <g stroke="#d5fa6b" opacity=".42">
+                  <circle cx="191" cy="151" r="137" />
+                  <circle cx="191" cy="151" r="149" />
+                </g>
+                <path
+                  fill="#b6db57"
+                  d="M68 172l56-48 36 22 58-38 42 28 45-31q32 99-56 156H128q-47-32-60-89"
+                />
+                <path
+                  fill="#8db944"
+                  d="M79 207l69-42 27 12 69-32 19 9 52-27q8 119-100 146-90 12-136-66"
+                />
+                <path
+                  d="M32 251Q163 189 329 194M8 286Q144 205 336 198M100 290Q176 224 340 203"
+                  stroke="#efffa4"
+                  stroke-width="3"
+                />
+                <g
+                  stroke="#0a2926"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M180 97L134 95 105 133" stroke-width="17" />
+                  <path d="M151 156L108 216 46 201" stroke-width="25" />
+                </g>
+                <path d="M50 188l-10 31-19 11q-8 2-5-6l13-42z" fill="#f7faeb" />
+                <path d="M30 181l-14 44" stroke="#ff875f" stroke-width="6" />
+                <path
+                  d="M133 156l36-68 37-11 12 22-38 61-16 17z"
+                  fill="#103832"
+                />
+                <path d="M174 85l27-16 12 18-26 39-38 20z" fill="#ff8459" />
+                <path d="M182 73l21-22 14 11-17 27z" fill="#b95d42" />
+                <path
+                  d="M197 55q-3-22 16-23 28-3 23 18l3 11-6 1-7 13-22-8z"
+                  fill="#eb9364"
+                />
+                <path
+                  d="M196 61q-15-5-8-19-5-11 6-14 3-12 17-6 7-9 18 1 18 1 9 19l-17 2-8 11-5-6-5 1 1 10z"
+                  fill="#092622"
+                />
+                <path
+                  d="M190 96l38 36 47-34"
+                  stroke="#eb9364"
+                  stroke-width="18"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path d="M182 88l32 31" stroke="#ff8459" stroke-width="29" />
+                <path d="M271 97l7-11 13 3 1 8-12 7z" fill="#eb9364" />
+                <path
+                  d="M129 158q10 32 42 25l48-8 42 71 18-12-36-80q-3-12-21-13l-67 3z"
+                  fill="#092622"
+                />
+                <path
+                  d="M152 156l78-3 35 73"
+                  stroke="#42655a"
+                  stroke-width="3"
+                />
+                <path d="M256 243l21-14 16 9 22-3 8 9-51 17z" fill="#fffdeb" />
+                <path d="M271 261l52-17" stroke="#ff8459" stroke-width="6" />
+                <g stroke="#fff" stroke-width="1.6" opacity=".85">
+                  <path
+                    d="M155 155L229 157 271 240M156 155L108 216 44 200M189 94L229 132 277 98"
+                  />
+                </g>
+                <g fill="#dcff6a" stroke="#103832" stroke-width="2">
+                  <circle cx="155" cy="155" r="5" />
+                  <circle cx="229" cy="157" r="5" />
+                  <circle cx="108" cy="216" r="5" />
+                  <circle cx="229" cy="132" r="5" />
+                  <circle cx="189" cy="94" r="5" />
+                </g>
+              </svg>
+
+              <div>
+                <small>Today's training</small>
+                <h2 id="welcome"></h2>
+                <button id="startPlan">Start session →</button>
+              </div>
+            </section>
+            <div class="subhead">
+              <h2>Daily targets</h2>
+              <button class="ghost" onclick="show(4)">Edit goals ↗</button>
+            </div>
+            <div id="quick"></div>
+          </div>
+          <div class="column">
+            <section class="extra" id="planToday">
+              <small id="todayHeadline"></small>
+              <div class="subhead">
+                <h2>Training plan</h2>
+                <button class="ghost" onclick="show(6)">Week ↗</button>
+              </div>
+              <p id="planText"></p>
+              <div id="plan"></div>
+            </section>
+            <section id="weekcard">
+              <h2>Last 7 days</h2>
+              <p>Workout time in seconds</p>
+              <div id="week"></div>
+              <div id="badges"></div>
+            </section>
+          </div>
+          <div class="column" style="grid-column: 1/-1">
+            <div class="subhead">
+              <h2>Quick start</h2>
+              <button class="ghost" onclick="show(5)">
+                Exercise library ↗
+              </button>
+            </div>
+            <div id="pick"></div>
+          </div>
+        </div>
+        <div id="library" hidden>
+          <div class="flow filter">
+            <input
+              type="search"
+              id="search"
+              placeholder="Find an exercise…"
+              aria-label="Search exercises"
+            /><select id="muscle" aria-label="Muscle group"></select
+            ><select id="equipment" aria-label="Equipment"></select
+            ><select id="mode" aria-label="Tracking mode">
+              <option>Everything</option>
+              <option>Camera</option>
+              <option>Manual</option>
+              <option>Favourites</option>
+            </select>
+          </div>
+          <div id="coachExtras" hidden></div>
+          <p id="libraryTotal"></p>
+          <div id="tiles"></div>
+        </div>
+        <div id="planner" hidden>
+          <div class="grid2">
+            <section>
+              <small>Recurring schedule</small>
+              <h2>Your training week</h2>
+              <div id="weekRows"></div>
+              <footer>
+                Edit a weekday to customize it. Your choices repeat every week.
+                Days with no exercises are rest days.
+              </footer>
+            </section>
+            <section id="builder">
+              <small>Session builder</small>
+              <h2 id="editing"></h2>
+              <select id="builderItem" aria-label="Select movement"></select
+              ><button onclick="addMove()">+ Add exercise</button>
+              <div id="customList"></div>
+              <div class="flow">
+                <button onclick="saveDay()">Save day</button
+                ><button id="tryPlan" onclick="startSession(workingPlan)">
+                  Train now</button
+                ><button
+                  class="ghost"
+                  onclick="
+                    workingPlan = [];
+                    draft();
+                  "
+                >
+                  Clear</button
+                ><button class="ghost" onclick="saveDay(true)">
+                  Restore default
+                </button>
+              </div>
+              <footer>
+                Save changes before switching days. Use Profile to adjust set
+                count, weekly availability and equipment.
+              </footer>
+            </section>
+          </div>
+        </div>
+        <dialog id="manual">
+          <small id="manualInfo"></small>
+          <h2 id="manualTitle"></h2>
+          <p id="manualTip"></p>
+          <form id="manualForm">
+            <label
+              >Repetitions<input
+                type="number"
+                min="0"
+                max="9999"
+                id="manualReps"
+                placeholder="Optional" /></label
+            ><label
+              >Duration (seconds)<input
+                type="number"
+                id="manualSecs"
+                min="0"
+                max="3600"
+                required /></label
+            ><label
+              >External load (kg)<input
+                type="number"
+                min="0"
+                max="1000"
+                step=".1"
+                id="manualLoad"
+                placeholder="Optional" /></label
+            ><label
+              >Reps in reserve<select id="manualEffort">
+                <option value="">Skip</option>
+                <option>0</option>
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option>5+</option>
+              </select></label
+            >
+            <button id="saveManual">Save set</button>
+            <button
+              type="button"
+              class="ghost"
+              onclick="
+                stopSession();
+                $('manual').close();
+              "
+            >
+              Cancel
+            </button>
+          </form>
+        </dialog>
+        <dialog id="advisor">
+          <small>Local logbook</small>
+          <h2>Ask about your workouts</h2>
+          <p class="fine">
+            Looks up your saved sessions using keywords. No cloud account
+            required.
+          </p>
+          <div class="flow" id="prompts"></div>
+          <form id="askForm">
+            <input
+              type="search"
+              id="question"
+              placeholder="How did my squats go?"
+              required
+              maxlength="180"
+            /><button>Look up</button>
+            <button class="ghost" type="button" onclick="$('advisor').close()">
+              Close
+            </button>
+          </form>
+          <p id="response" aria-live="polite">
+            Choose a prompt or enter an exercise name.
+          </p>
+        </dialog>
+        <dialog id="checkIn">
+          <small>Today’s session</small>
+          <h2>How much time do you have?</h2>
+          <p id="sessionChoice"></p>
+          <button data-choice="full">Full session</button
+          ><button class="ghost" data-choice="short">
+            Short session · first two moves, one set each</button
+          ><button class="ghost" data-choice="rest">Take a rest day</button>
+        </dialog>
+        <dialog id="tour">
+          <small>Quick start</small>
+          <h2>Your first workout</h2>
+          <p>
+            Enter a new username and password and choose Create account. Use
+            Profile to choose your schedule and equipment.
+          </p>
+          <p>
+            Open Library to try a camera exercise or log a manual set. In
+            Camera, make sure the joints you need are in view. Only enable pose
+            replay if you want to review a set.
+          </p>
+          <p>
+            Progress stores your history. Export a CSV before moving the app or
+            clearing browser data.
+          </p>
+          <button onclick="$('tour').close()">Got it</button>
+        </dialog>
+        <div id="studioBanner" class="flow" hidden>
+          <span id="sessionText"></span
+          ><button
+            class="ghost compact"
+            onclick="
+              if (!run) stopSession();
+              else note('Finish this set first.');
+            "
+          >
+            Leave session
+          </button>
+        </div>
+        <div id="live">
+          <section>
+            <select id="device" aria-label="Camera source">
+              <option value="">Default camera</option>
+            </select>
+            <div id="stage">
+              <video muted playsinline></video><canvas></canvas>
+              <div id="idle">
+                <svg
+                  width="95"
+                  height="117"
+                  viewBox="0 0 100 120"
+                  fill="none"
+                  stroke="#75ef9e"
+                  stroke-width="4"
+                  stroke-linecap="round"
+                >
+                  <circle cx="50" cy="15" r="11" />
+                  <path
+                    d="M10 23L25 44L50 36L75 44L90 23M50 36V72L28 110M50 72L72 110"
+                  /></svg
+                >Enable your camera to check your pose
+              </div>
+              <span id="status">Camera off</span>
+              <div id="light" hidden></div>
+              <div id="countdown" hidden></div>
+              <div id="ghost" hidden></div>
+              <div id="hud" hidden>
+                <b id="hudReps"></b><span id="hudCue"></span
+                ><time id="hudTime"></time>
+              </div>
+            </div>
+            <div class="row">
+              <select id="exercise" aria-label="Exercise"></select
+              ><button id="cam">Enable Camera</button>
+            </div>
+            <div id="controls">
+              <div class="row" id="tools">
+                <label id="autoLabel"
+                  ><input type="checkbox" id="auto" />Auto detect</label
+                ><button id="demo">Demo</button
+                ><button id="expand">Full screen</button>
+              </div>
+              <p id="scanMsg"></p>
+              <label id="durationBox"
+                >Set duration<select id="duration">
+                  <option value="30">30 sec</option>
+                  <option selected value="45">45 sec</option>
+                  <option value="60">60 sec</option>
+                  <option value="90">90 sec</option>
+                </select></label
+              >
+              <div id="loadbox">
+                <label
+                  >Total external load (kg)<input
+                    type="number"
+                    id="load"
+                    min="0"
+                    max="1000"
+                    step=".1"
+                    placeholder="Optional"
+                /></label>
+                <p id="assist"></p>
+                <div class="flow">
+                  <label
+                    ><input type="checkbox" id="reference" />Reference
+                    pose</label
+                  ><label
+                    ><input type="checkbox" id="allowReview" />Pose
+                    replay</label
+                  >
+                </div>
+                <p class="fine">
+                  Replay keeps joint positions in memory until the review
+                  closes. No video is saved.
+                </p>
+              </div>
+              <p id="readiness">Enable your camera to begin.</p>
+              <button id="discard" class="ghost" hidden>Discard set</button>
+              <div class="row">
+                <button id="start">Start workout</button
+                ><button id="pause" style="background: #ffcf78" disabled>
+                  Pause</button
+                ><button
+                  id="finish"
+                  style="background: #512126; color: #ffd3cc"
+                  disabled
+                >
+                  Finish
+                </button>
+              </div>
+              <div class="row">
+                <button id="voice" style="background: #14364c; color: #a4dcff">
+                  Voice control off</button
+                ><button class="ghost" id="speech">Read cues off</button>
+              </div>
+              <footer>
+                Voice commands include start, pause, resume and finish. Your
+                browser may send audio to its speech service.
+              </footer>
+            </div>
+          </section>
+          <div class="grid" id="metrics">
+            <aside class="center">
+              <small id="unit">Repetitions</small><strong id="count">0</strong
+              ><b id="phase">Ready</b>
+            </aside>
+            <aside class="center">
+              <small>Exercise timer</small><strong id="clock">00:45</strong
+              ><progress id="bar" value="0"></progress>
+            </aside>
+            <aside
+              style="grid-column: 1/-1; text-align: center; padding: 12px"
+              id="launchPanel"
+            >
+              <button
+                id="launchSet"
+                type="button"
+                style="
+                  width: 100%;
+                  background: #cdfe69;
+                  color: #103832;
+                  padding: 12px;
+                "
+              >
+                Start workout
+              </button>
+              <div
+                id="launchInfo"
+                style="margin-top: 7px; font-size: 14px; line-height: 1.4"
+                role="status"
+              ></div>
+            </aside>
+            <div class="row">
+              <aside>
+                <small>Last cue</small><strong id="formScore">—</strong>
+              </aside>
+              <aside><small>Angle</small><strong id="angle">—</strong></aside>
+            </div>
+            <aside>
+              <small>Live coaching</small>
+              <h2 id="cue">Check your position</h2>
+              <p id="coachstats"></p>
+              <p id="comparison"></p>
+              <p id="tip"></p>
+            </aside>
+          </div>
+          <aside id="cal" hidden>
+            <small>Pose calibration</small>
+            <h2 id="connection">Camera off</h2>
+            <p>
+              Stand 2–3 metres from the camera. Keep your full body visible in
+              good lighting.
+            </p>
+            <strong id="visible">0/33</strong> visible pose landmarks
+          </aside>
+        </div>
+        <div id="analytics" hidden>
+          <div class="stats grid" id="stats"></div>
+          <div class="flow">
+            <button id="report">Print / Save PDF</button
+            ><button class="ghost" onclick="show(5)">Log a set</button>
+          </div>
+          <section id="weekReport" class="extra">
+            <small>Last seven days</small>
+            <h2 id="reportTitle"></h2>
+            <p id="compare"></p>
+            <p id="quality"></p>
+            <div id="bars"></div>
+          </section>
+          <div id="activityGrid">
+            <section>
+              <header>
+                <button
+                  class="ghost"
+                  aria-label="Previous month"
+                  onclick="
+                    browsingMonth--;
+                    calendar();
+                  "
+                >
+                  ‹</button
+                ><b id="calendarTitle"></b
+                ><button
+                  class="ghost"
+                  aria-label="Next month"
+                  onclick="
+                    browsingMonth++;
+                    calendar();
+                  "
+                >
+                  ›
+                </button>
+              </header>
+              <div id="month"></div>
+              <button
+                id="logFilter"
+                class="ghost"
+                onclick="
+                  filterDate = '';
+                  calendar();
+                "
+              >
+                All dates
+              </button>
+            </section>
+            <section>
+              <small>Personal records</small>
+              <h2>Best sets by reps or hold</h2>
+              <div id="records"></div>
+            </section>
+          </div>
+          <section class="extra">
+            <header>
+              <h2>Recent sets</h2>
+              <button id="download">Export CSV</button>
+            </header>
+            <div id="history"></div>
+            <footer>
+              Optional calorie estimate uses weight and a fixed 3.5 MET
+              assumption. Older sets without saved estimates use your current
+              weight. Form and angle comparisons are approximate.
+            </footer>
+          </section>
+        </div>
+        <div id="settingsPane" hidden>
+          <section class="extra">
+            <small>Personal settings</small>
+            <h2>Training profile</h2>
+            <form id="profileForm">
+              <label
+                >Display name<input
+                  id="nickname"
+                  maxlength="24"
+                  placeholder="Optional"
+              /></label>
+              <label
+                >Weight (kg)<input
+                  type="number"
+                  min="20"
+                  max="400"
+                  step="0.1"
+                  id="weight"
+                  placeholder="Optional"
+              /></label>
+              <label
+                >Difficulty<select id="level">
+                  <option>Beginner</option>
+                  <option>Intermediate</option>
+                  <option>Advanced</option>
+                </select></label
+              >
+              <label
+                >Focus<select id="focus">
+                  <option>Balanced</option>
+                  <option>Upper body</option>
+                  <option>Lower body</option>
+                  <option>Core</option>
+                </select></label
+              >
+              <label
+                >Training goal<select id="objective">
+                  <option>Strength practice</option>
+                  <option>Movement practice</option>
+                  <option>Conditioning</option>
+                </select></label
+              >
+              <label
+                >Equipment<select id="gear">
+                  <option>Bodyweight</option>
+                  <option>Dumbbells</option>
+                  <option>Band</option>
+                </select></label
+              >
+              <label
+                >Training days per week<select id="days">
+                  <option>2</option>
+                  <option>3</option>
+                  <option>4</option>
+                  <option>5</option>
+                </select></label
+              >
+              <label
+                >Session budget<select id="minutes">
+                  <option value="10">10 min · up to 2 moves</option>
+                  <option value="15">15 min · up to 3 moves</option>
+                  <option value="20">20 min · up to 4 moves</option>
+                  <option value="30">30 min · up to 6 moves</option>
+                </select></label
+              >
+              <label
+                >Sets per movement<input
+                  type="number"
+                  min="1"
+                  max="10"
+                  required
+                  id="rounds"
+              /></label>
+              <label
+                >Rep target per set<input
+                  type="number"
+                  min="1"
+                  max="999"
+                  required
+                  id="repTarget"
+              /></label>
+              <label
+                >Countdown<select id="delay">
+                  <option value="0">None</option>
+                  <option value="3">3 seconds</option>
+                  <option value="5">5 seconds</option>
+                  <option value="10">10 seconds</option>
+                </select></label
+              >
+              <label
+                >Rest timer<select id="rest">
+                  <option value="0">None</option>
+                  <option value="30">30 seconds</option>
+                  <option value="45">45 seconds</option>
+                  <option value="60">60 seconds</option>
+                  <option value="90">90 seconds</option>
+                  <option value="120">2 minutes</option>
+                  <option value="180">3 minutes</option>
+                  <option value="300">5 minutes</option>
+                </select></label
+              >
+              <button>Save profile</button>
+            </form>
+          </section>
+        </div>
+        <section id="goals" hidden style="max-width: 650px">
+          <small>Your fitness goals</small>
+          <h2>Set your workout targets</h2>
+          <form id="targets">
+            <label
+              >Target Reps<input
+                id="reps"
+                type="number"
+                min="1"
+                max="9999"
+                required /></label
+            ><label
+              >Target Sets<input
+                id="sets"
+                type="number"
+                min="1"
+                max="100"
+                required /></label
+            ><button>Save Goals</button>
+          </form>
+          <p id="progress"></p>
+        </section>
+        <footer id="daily"></footer>
+      </div>
+    </div>
+    <dialog id="guide">
+      <small>Movement guide</small>
+      <h2 id="guideName"></h2>
+      <svg
+        id="figure"
+        viewBox="0 -30 216 240"
+        aria-label="Animated movement demonstration"
+      ></svg>
+      <p id="guideTip"></p>
+      <label>Pause animation<input type="checkbox" id="freeze" /></label
+      ><button onclick="$('guide').close()">Close guide</button>
+    </dialog>
+    <dialog id="result">
+      <small>Set saved</small>
+      <h2 id="recap"></h2>
+      <p id="summary"></p>
+      <label
+        >Reps left in reserve<select id="effort">
+          <option value="">Skip</option>
+          <option>0</option>
+          <option>1</option>
+          <option>2</option>
+          <option>3</option>
+          <option>4</option>
+          <option>5+</option>
+        </select></label
+      ><small id="effortSaved"></small>
+      <div id="reviewBox" hidden>
+        <canvas id="replay"></canvas
+        ><input
+          id="seek"
+          type="range"
+          min="0"
+          value="0"
+          aria-label="Replay frame"
+        />
+        <div class="flow">
+          <button class="compact" id="playback">Play</button
+          ><span id="frameInfo"></span>
+        </div>
+      </div>
+      <div id="reviewList"></div>
+      <div class="flow">
+        <strong id="restText"></strong
+        ><button
+          class="compact ghost"
+          onclick="restEnd = Math.max(Date.now(), restEnd) + 30000"
+        >
+          +30 sec
+        </button>
+      </div>
+      <button id="goNext">Next set</button>
+      <button
+        class="ghost"
+        onclick="
+          $('result').close();
+          show(2);
+        "
+      >
+        View progress
+      </button>
+    </dialog>
+    <dialog id="feedbackBox">
+      <form id="feedbackForm">
+        <h2>Send feedback</h2>
+        <p>
+          Your message and account email will be visible to the project
+          administrator.
+        </p>
+        <textarea
+          required
+          maxlength="1000"
+          id="feedbackText"
+          aria-label="Message"
+          rows="5"
+        ></textarea>
+        <div class="flow">
+          <button>Send</button
+          ><button type="button" class="ghost" id="closeFeedback">
+            Cancel
+          </button>
+        </div>
+        <p id="feedbackStatus"></p>
+      </form>
+    </dialog>
+    <div id="consoleView" hidden>
+      <header>
+        <div>
+          <small>Virtual Trainer / Administration</small>
+          <h1>Training overview</h1>
+        </div>
+        <div class="flow">
+          <button id="reloadAdmin">Refresh</button
+          ><button id="toTrainer" class="ghost">My workouts</button
+          ><button class="ghost" id="signOutAdmin">Sign out</button>
+        </div>
+      </header>
+      <p id="adminMessage" role="status"></p>
+      <div id="totals"></div>
+      <div class="flow" id="reportActions">
+        <button id="exportAdmin">Export CSV</button
+        ><button class="ghost" id="printAdmin">Print / Save PDF</button>
+      </div>
+      <div id="adminGrid">
+        <section id="membersPanel">
+          <small>Access control</small>
+          <h2>Cloud members</h2>
+          <p>
+            Suspension blocks access to app data. Local accounts are separate.
+          </p>
+          <input
+            id="filterMembers"
+            type="search"
+            placeholder="Find an email"
+            aria-label="Find an email"
+          />
+          <div id="people"></div>
+        </section>
+        <section id="usagePanel">
+          <small>All recorded sets</small>
+          <h2>Exercise activity</h2>
+          <div id="usage"></div>
+        </section>
+        <section>
+          <small>Home screen</small>
+          <h2>Announcement</h2>
+          <form id="postNews">
+            <textarea
+              required
+              rows="3"
+              maxlength="500"
+              id="newsText"
+              aria-label="Announcement"
+              placeholder="Share an update with your members"
+            ></textarea>
+            <div class="flow">
+              <button>Publish</button
+              ><button type="button" id="clearNews" class="ghost">
+                Remove
+              </button>
+            </div>
+          </form>
+        </section>
+        <section>
+          <small>Member messages</small>
+          <h2>Feedback</h2>
+          <div id="messages"></div>
+        </section>
+        <section id="editing">
+          <small>Exercise library</small>
+          <h2>Custom exercises</h2>
+          <p>
+            Members can log these manually. Built-in movement rules stay
+            unchanged.
+          </p>
+          <form id="editMove">
+            <input
+              required
+              id="moveName"
+              maxlength="80"
+              placeholder="Exercise name"
+              aria-label="Exercise name"
+            /><textarea
+              id="moveTip"
+              required
+              rows="2"
+              maxlength="500"
+              placeholder="Instructions"
+              aria-label="Exercise instructions"
+            ></textarea>
+            <div class="flow">
+              <button id="saveMove">Add exercise</button
+              ><button type="reset" class="ghost">Clear</button>
+            </div>
+          </form>
+          <div id="moveList"></div>
+        </section>
+      </div>
+    </div>
+    <div role="status" id="notice"></div>
+  </main>
+  <script src="pose.js"></script>
+  <script src="app.js"></script>
+  <script src="workouts.js"></script>
+  <script src="cloud.js"></script>
+  <script src="install.js"></script>
+</html>
+
+<!-- MediaPipe Tasks Vision and Pose Landmarker Lite · Apache License 2.0
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+-->

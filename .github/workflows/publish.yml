@@ -1,0 +1,44 @@
+name: Check and publish Virtual Trainer
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: virtual-trainer-hosting
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Check Firebase connection
+        id: hosting
+        env:
+          CREDENTIAL: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_AI_VIRTUAL_TRAINER_8651F }}
+        run: |
+          if [ -z "$CREDENTIAL" ]; then
+            echo "::warning::Build tested only. Connect Firebase using the README before publishing."
+            echo "connected=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "connected=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish to live Firebase Hosting
+        if: steps.hosting.outputs.connected == 'yes'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_AI_VIRTUAL_TRAINER_8651F }}
+          projectId: ai-virtual-trainer-8651f
+          channelId: live
