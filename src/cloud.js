@@ -2,7 +2,7 @@
 import { initializeApp } from "firebase/app";
 import {
   initializeAuth,
-  inMemoryPersistence,
+  inMemoryPersistence, browserLocalPersistence, setPersistence, onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signOut,
@@ -41,6 +41,10 @@ let auth,
   banned,
   roles,
   editing = null;
+const box = document.createElement("label");
+box.innerHTML = '<input type="checkbox" id="rememberCloud" style="width:18px;height:18px;min-height:0;margin:0 8px 0 0;vertical-align:middle">Keep me signed in on this personal device';
+el("pass").after(box);
+let activeUid;
 async function init() {
   if (db) return;
   const cfg = demo
@@ -53,8 +57,11 @@ async function init() {
       "Cloud access requires Firebase Hosting. Choose Local account to run offline.",
     );
   const app = initializeApp(cfg);
-  auth = initializeAuth(app, { persistence: inMemoryPersistence });
+  auth = initializeAuth(app, { persistence: [browserLocalPersistence, inMemoryPersistence] });
   db = getFirestore(app);
+  onAuthStateChanged(auth, current => {
+    if (activeUid && current?.uid !== activeUid) location.reload();
+  });
   if (demo) {
     connectAuthEmulator(auth, "http://127.0.0.1:9099");
     connectFirestoreEmulator(db, "127.0.0.1", 8080);
@@ -82,6 +89,7 @@ const explanation = (e) =>
 function mode() {
   const offline = el("access").value === "local",
     panel = el("access").value === "admin";
+  box.hidden = offline || panel;
   const label = offline ? "Username" : "Email";
   const input = el("user");
   input.type = offline ? "text" : "email";
@@ -116,22 +124,35 @@ el("forgot").onclick = async () => {
     el("loginError").textContent = explanation(e);
   }
 };
-window.cloudLogin = async (kind) => {
-  const panel = el("access").value === "admin";
+async function enterCloud(kind, restore = false) {
+  const panel = !restore && el("access").value === "admin";
   const controls = [...el("credentials").elements];
   controls.forEach((c) => (c.disabled = true));
   el("loginError").textContent = "Connecting…";
   try {
     await init();
-    const login =
+    await auth.authStateReady();
+    if (restore) {
+      if (!auth.currentUser) return;
+      user = auth.currentUser;
+    } else {
+      await setPersistence(auth, inMemoryPersistence);
+      const login =
       kind === "register" && !panel
         ? createUserWithEmailAndPassword
         : signInWithEmailAndPassword;
     user = (await login(auth, el("user").value.trim(), el("pass").value)).user;
+    }
     el("pass").value = "";
     if (await read("suspended", user.uid))
       throw Error("Cloud access suspended. Contact the project owner.");
     admin = !!(await read("admins", user.uid));
+    if (restore && admin) {
+      await signOut(auth);
+      user = null;
+      el("loginError").textContent = "Please sign in again for administrator access.";
+      return;
+    }
     if (panel && !admin)
       throw Error(
         "This account has no administrator role. Choose Cloud account to train.",
@@ -140,6 +161,10 @@ window.cloudLogin = async (kind) => {
       email: user.email,
       lastLogin: stamp(),
     });
+    if (!restore && !admin && el("rememberCloud").checked)
+      await setPersistence(auth, browserLocalPersistence);
+    if (auth.currentUser?.uid !== user.uid) return location.reload();
+    activeUid = user.uid;
     window.cloudSession = { request, extras };
     el("toAdmin").hidden = !admin;
     if (panel) await dashboardView();
@@ -149,14 +174,18 @@ window.cloudLogin = async (kind) => {
     window.cloudSession = null;
     user = null;
     admin = false;
-    if (auth) await signOut(auth);
+    activeUid = null;
+    if (auth && (!restore || e.code === "permission-denied" || e.message.includes("suspended")))
+      await signOut(auth);
     el("loginError").textContent = explanation(e);
     el("auth").hidden = false;
     el("shell").hidden = el("consoleView").hidden = true;
   } finally {
+    if (el("loginError").textContent === "Connecting…") el("loginError").textContent = "";
     controls.forEach((c) => (c.disabled = false));
   }
 };
+window.cloudLogin = kind => enterCloud(kind);
 async function trainer() {
   const [p, moves, news] = await Promise.all([
     read("profiles", user.uid),
@@ -191,7 +220,7 @@ async function trainer() {
   el("bulletin").textContent = news ? "Announcement · " + news.text : "";
 }
 async function request(path, d) {
-  if (path === "logout") return signOut(auth);
+  if (path === "logout") { activeUid = null; return signOut(auth); }
   const id = user.uid,
     profileRef = ref("profiles", id);
   if (path === "profile" || path === "goals") {
@@ -521,3 +550,5 @@ el("exportAdmin").onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 2000);
 };
+
+if (el("access").value === "cloud" && navigator.onLine) enterCloud("login", true);
