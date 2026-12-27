@@ -214,7 +214,7 @@ function show(i) {
   $("live").hidden = i !== 1 && i !== 3;
   $("cal").hidden = i !== 3;
   $("metrics").hidden = $("controls").hidden = $("exercise").hidden = i === 3;
-  if (i !== 1 && reader) reader.stop();
+  if (i !== 1 && voiceEnabled) stopVoice();
 }
 function render(p) {
   profile = p;
@@ -953,26 +953,102 @@ $("speech").onclick = () => {
   $("speech").textContent = "Read cues " + (talk ? "on" : "off");
   if (!talk) window.speechSynthesis?.cancel();
 };
-$("voice").onclick = () => {
-  if (reader) return reader.stop();
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return note("Voice recognition is unavailable in this browser.");
-  reader = new SR();
-  reader.continuous = true;
-  reader.lang = "en-US";
-  reader.onresult = (e) => {
-    let word = e.results[e.resultIndex][0].transcript.trim().toLowerCase();
-    if (word === "start" || word === "finish") $(word).click();
-    if (word === (paused ? "resume" : "pause")) $("pause").click();
-  };
-  reader.onend = () => {
-    reader = null;
-    $("voice").textContent = "Voice control off";
-  };
-  reader.onerror = (e) => note("Speech recognition: " + e.error);
-  reader.start();
-  $("voice").textContent = "Voice control on";
+// Voice commands: process only final phrases and never restart after a manual stop.
+const voiceButton = $("voice");
+const voiceStatus = document.createElement("p");
+voiceStatus.setAttribute("role","status");
+voiceStatus.id = "voiceStatus";
+voiceButton.parentElement.after(voiceStatus);
+let voiceEnabled = false, voiceTimer, silentEnds = 0, lastVoiceAt = 0, lastCommand = "";
+function voiceState(label, message) {
+  voiceButton.textContent = label;
+  voiceButton.setAttribute("aria-pressed", String(voiceEnabled));
+  voiceStatus.textContent = message;
+}
+function stopVoice(message = "Microphone off.") {
+  voiceEnabled = false;
+  clearTimeout(voiceTimer);
+  const old = reader;
+  reader = null;
+  try { old?.abort(); } catch {}
+  voiceState("Voice control off", message);
+}
+function voiceCommand(raw) {
+  if (page !== 1 || document.hidden || $("result").open) return;
+  const phrase = raw.toLowerCase().replace(/[^a-z ]/g," ").trim().replace(/ +/g," ");
+  const match = phrase.match(/^(?:please )?(start|begin|pause|resume|continue|finish|end|stop)(?: (?:my |the )?(?:workout|exercise|set|training))?(?: please)?$/);
+  if (!match) {
+    voiceStatus.textContent = "Heard “" + phrase.slice(0,55) + "”. Say start, pause, resume or finish.";
+    return;
+  }
+  const cmd = ({begin:"start",continue:"resume",end:"finish",stop:"finish"})[match[1]] || match[1];
+  if (cmd === lastCommand && Date.now() - lastVoiceAt < 1200) return;
+  lastCommand = cmd;
+  lastVoiceAt = Date.now();
+  const button = $(cmd === "resume" ? "pause" : cmd);
+  if (cmd === "start" ? run || preparing || waiting : !run ||
+      (cmd === "pause" && paused) || (cmd === "resume" && !paused)) {
+    voiceStatus.textContent = "Heard “" + cmd + "”. No change needed.";
+    return;
+  }
+  if (button.disabled) return;
+  voiceStatus.textContent = "Heard “" + cmd + "”.";
+  button.click();
+}
+function listenForCommands() {
+  if (!voiceEnabled || page !== 1 || document.hidden) return stopVoice();
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) return stopVoice("Speech recognition is unavailable. Try Chrome or use the workout buttons.");
+  voiceState("Connecting…","Allow microphone access when prompted.");
+  try {
+    const current = reader = new Recognition();
+    current.continuous = true;
+    current.interimResults = false;
+    current.lang = navigator.language?.startsWith("en-") ? navigator.language : "en-US";
+    const started = Date.now();
+    current.onstart = () => {
+      if (reader === current) voiceState("Voice control on","Listening · Say start workout, pause, resume or finish.");
+    };
+    current.onresult = event => {
+      if (reader !== current || !voiceEnabled) return;
+      silentEnds = 0;
+      for (let i=event.resultIndex; i<event.results.length; i++) {
+        const item = event.results[i];
+        if (item.isFinal !== false && item[0]?.transcript) voiceCommand(item[0].transcript);
+      }
+    };
+    current.onerror = event => {
+      if (reader !== current || event.error === "no-speech") return;
+      const reason = {
+        "not-allowed":"Allow the microphone in site and device settings, then retry.",
+        "service-not-allowed":"Speech service blocked. Check browser permissions or try Chrome.",
+        "audio-capture":"No microphone available. Check the selected input and other apps.",
+        "network":"Speech service unreachable. Check internet access and retry.",
+        "language-not-supported":"English voice recognition is unavailable in this browser."
+      };
+      stopVoice(reason[event.error] || "Speech stopped (" + event.error + "). Tap to retry.");
+    };
+    current.onend = () => {
+      if (reader !== current) return;
+      reader = null;
+      if (!voiceEnabled || document.hidden || page !== 1) return stopVoice();
+      silentEnds = Date.now()-started < 2000 ? silentEnds+1 : 0;
+      if (silentEnds >= 3) return stopVoice("Listening stopped repeatedly. Check your microphone and tap to retry.");
+      voiceState("Reconnecting…","Restarting the microphone…");
+      voiceTimer = setTimeout(listenForCommands, 500);
+    };
+    current.start();
+  } catch { stopVoice("Could not start listening. Check microphone permissions and retry."); }
+}
+voiceButton.onclick = () => {
+  if (voiceEnabled) return stopVoice();
+  silentEnds = 0;
+  lastCommand = "";
+  voiceEnabled = true;
+  listenForCommands();
 };
+window.addEventListener("pagehide",()=>stopVoice());
+document.addEventListener("visibilitychange",()=>{if(document.hidden && voiceEnabled)stopVoice();});
 function dashboard(p, today) {
   const [r, s] = p.goals,
     n = today.reduce((a, row) => a + row[1], 0);
